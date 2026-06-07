@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>魂斗罗</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    canvas {
+      display: block;
+      image-rendering: pixelated;
+      touch-action: none;           /* 禁止触屏滚动/缩放 */
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* 桌面端给个边框，移动端去掉 */
+    @media (pointer: fine) {
+      canvas { border: 2px solid #333; }
+    }
+    /* 竖屏 + 触屏：盖一层"请旋转手机"（兜底 iOS 无法锁定横屏） */
+    #rotate {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #000;
+      color: #fff;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: monospace;
+      text-align: center;
+      z-index: 100;
+      gap: 16px;
+    }
+    #rotate .icon { font-size: 56px; animation: spin 2s ease-in-out infinite; }
+    @keyframes spin {
+      0%, 40% { transform: rotate(0deg); }
+      60%, 100% { transform: rotate(-90deg); }
+    }
+    @media (orientation: portrait) and (pointer: coarse) {
+      #rotate { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+  <div id="rotate">
+    <div class="icon">📱</div>
+    <div style="font-size:18px;">请横屏游玩</div>
+    <div style="font-size:13px;color:#888;">Please rotate your device</div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
