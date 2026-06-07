@@ -107,16 +107,17 @@ export class Level {
     for (const pu of this.powerUps) pu.update();
   }
 
-  drawBackground(ctx, camera) {
-    const W = WORLD_WIDTH;
-    // 天空渐变
-    const grad = ctx.createLinearGradient(0, 0, 0, WORLD_HEIGHT);
+  // 天空：铺满整个画布，不受上移偏移影响（在 translate 之外绘制）
+  drawSky(ctx) {
+    const grad = ctx.createLinearGradient(0, 0, 0, ctx.canvas.height);
     grad.addColorStop(0, '#0a0a2a');
     grad.addColorStop(1, '#1a1a3a');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  }
 
-    // 山脉（视差）
+  // 远景山脉（视差），在 translate 之内绘制，跟随地面一起上移
+  drawMidground(ctx, camera) {
     ctx.fillStyle = '#1a2a1a';
     const px = -camera.x * 0.3;
     for (let i = 0; i < 20; i++) {
@@ -128,6 +129,14 @@ export class Level {
       ctx.lineTo(mx + 280, WORLD_HEIGHT - 40);
       ctx.fill();
     }
+  }
+
+  // 地面向下延伸填充：画面上移后，地面下方会露出空隙，用纯色补满
+  drawGroundFill(ctx) {
+    const groundTop = WORLD_HEIGHT - 40;
+    ctx.fillStyle = '#2e4a2e';
+    // 多填一截，确保画面上移后底部不露天空
+    ctx.fillRect(0, groundTop, ctx.canvas.width, ctx.canvas.height + 300);
   }
 
   drawPlatforms(ctx, camera) {

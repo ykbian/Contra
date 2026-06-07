@@ -1,6 +1,7 @@
 import { Bullet } from './Bullet.js';
 
 const GRAVITY = 0.5;
+const ENEMY_BULLET_SPEED = 5;  // 敌人子弹比玩家(12)慢不少，留出反应时间
 
 export class Enemy {
   constructor(x, y, type = 'grunt') {
@@ -90,7 +91,7 @@ export class Enemy {
     switch (this.type) {
       case 'grunt':
         // 步兵：永远只打水平方向（朝玩家所在的一侧），可被趴下躲掉
-        bullets.push(new Bullet(this.x, chestY, dir, 0, 'enemy'));
+        bullets.push(new Bullet(this.x, chestY, dir, 0, 'enemy', 1, ENEMY_BULLET_SPEED));
         break;
 
       case 'turret': {
@@ -98,14 +99,14 @@ export class Enemy {
         const aimX = target.x - this.x;
         const aimY = (target.y - 14) - chestY; // 瞄准站立躯干
         const snapped = Math.round(Math.atan2(aimY, aimX) / (Math.PI / 4)) * (Math.PI / 4);
-        bullets.push(new Bullet(this.x, chestY, Math.cos(snapped), Math.sin(snapped), 'enemy'));
+        bullets.push(new Bullet(this.x, chestY, Math.cos(snapped), Math.sin(snapped), 'enemy', 1, ENEMY_BULLET_SPEED));
         break;
       }
 
       case 'boss':
         // Boss：固定的三方向扇形（水平 + 上下 45°），只挑朝向的一侧，不追踪角度
         for (const a of [-Math.PI / 4, 0, Math.PI / 4]) {
-          bullets.push(new Bullet(this.x, chestY, dir * Math.cos(a), Math.sin(a), 'enemy'));
+          bullets.push(new Bullet(this.x, chestY, dir * Math.cos(a), Math.sin(a), 'enemy', 1, ENEMY_BULLET_SPEED));
         }
         break;
     }

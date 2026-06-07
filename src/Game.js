@@ -24,7 +24,8 @@ export class Game {
     this.players = [];
     this.camera = new Camera(canvas.width, canvas.height);
     this.frameCount = 0;
-    this.touch = null; // 触屏控制（仅移动端）
+    this.touch = null;       // 触屏控制（仅移动端）
+    this.viewOffsetY = 0;    // 画面整体上移量（移动端给底部操作带让位）
 
     // 按键映射：P1
     this.p1Keys = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown', jump: 'Space', fire: 'KeyZ' };
@@ -212,15 +213,17 @@ export class Game {
     if (state === STATE.GAMEOVER) { this.drawOverlay('GAME OVER', '#f44'); return; }
     if (state === STATE.WIN) { this.drawOverlay('YOU WIN!', '#4f4'); return; }
 
-    // 背景不抖（铺满画布）
-    this.level.drawBackground(ctx, camera);
+    // 天空铺满画布，不参与上移/震屏
+    this.level.drawSky(ctx);
 
-    // 世界整体震屏
+    // 世界整体上移（viewOffsetY）+ 震屏
     ctx.save();
-    if (this.shake > 0) {
-      ctx.translate((Math.random() * 2 - 1) * this.shake, (Math.random() * 2 - 1) * this.shake);
-    }
+    const shx = this.shake > 0 ? (Math.random() * 2 - 1) * this.shake : 0;
+    const shy = this.shake > 0 ? (Math.random() * 2 - 1) * this.shake : 0;
+    ctx.translate(shx, shy - this.viewOffsetY);
 
+    this.level.drawMidground(ctx, camera);
+    this.level.drawGroundFill(ctx);
     this.level.drawPlatforms(ctx, camera);
     for (const pu of this.level.powerUps) pu.draw(ctx, camera);
     for (const e of this.level.enemies) e.draw(ctx, camera);

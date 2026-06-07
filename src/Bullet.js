@@ -1,11 +1,11 @@
 export const BULLET_SPEED = 12;
 
 export class Bullet {
-  constructor(x, y, dx, dy, owner = 'player', damage = 1) {
+  constructor(x, y, dx, dy, owner = 'player', damage = 1, speed = BULLET_SPEED) {
     this.x = x;
     this.y = y;
-    this.dx = dx * BULLET_SPEED;
-    this.dy = dy * BULLET_SPEED;
+    this.dx = dx * speed;
+    this.dy = dy * speed;
     this.owner = owner; // 'player' | 'enemy'
     this.damage = damage;
     this.dead = false;
